@@ -8,6 +8,7 @@ import com.watercrowdsourcing.ums_service.dtos.AuthRequest;
 import com.watercrowdsourcing.ums_service.dtos.AuthResp;
 import com.watercrowdsourcing.ums_service.dtos.UserDTO;
 import com.watercrowdsourcing.ums_service.dtos.UserSignupRequest;
+import com.watercrowdsourcing.ums_service.dtos.UpdateUserRequest;
 import com.watercrowdsourcing.ums_service.entities.User;
 
 public interface UserService {
@@ -20,7 +21,7 @@ public interface UserService {
 
 	User getUserDetails(Long userId);
 
-	ApiResponse updateDetails(Long id, User user);
+	ApiResponse updateDetails(Long id, UpdateUserRequest request);
 
 	AuthResp authenticate(AuthRequest request);
 

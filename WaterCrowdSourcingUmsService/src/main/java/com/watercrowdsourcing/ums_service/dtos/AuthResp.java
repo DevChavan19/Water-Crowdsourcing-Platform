@@ -5,14 +5,16 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-//JWT , message
+// JWT , message
 public class AuthResp {
 	private String jwt;
 	private String message;
-	
+	private Long userId;
+	private String name;
+	private String role;
+	private Long departmentId;
 }

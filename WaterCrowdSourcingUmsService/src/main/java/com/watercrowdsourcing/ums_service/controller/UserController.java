@@ -11,6 +11,7 @@ import com.watercrowdsourcing.ums_service.dtos.UserSignupRequest;
 import com.watercrowdsourcing.ums_service.dtos.AdminSignupRequest;
 import com.watercrowdsourcing.ums_service.dtos.ApiResponse;
 import com.watercrowdsourcing.ums_service.dtos.UserDTO;
+import com.watercrowdsourcing.ums_service.dtos.UpdateUserRequest;
 import com.watercrowdsourcing.ums_service.service.UserService;
 
 import jakarta.validation.Valid;
@@ -47,6 +48,7 @@ public class UserController {
     }
 
     // STEP 2.5: Department signup
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     @PostMapping("/signup-department")
     public ResponseEntity<ApiResponse> signupDepartment(
             @RequestBody @Valid com.watercrowdsourcing.ums_service.dtos.DepartmentSignupRequest dto) {
@@ -81,7 +83,7 @@ public class UserController {
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse> updateUser(
             @PathVariable Long id,
-            @RequestBody @Valid com.watercrowdsourcing.ums_service.entities.User user) {
+            @RequestBody @Valid UpdateUserRequest user) {
         log.info("Updating user with id {}", id);
         return ResponseEntity.ok(userService.updateDetails(id, user));
     }

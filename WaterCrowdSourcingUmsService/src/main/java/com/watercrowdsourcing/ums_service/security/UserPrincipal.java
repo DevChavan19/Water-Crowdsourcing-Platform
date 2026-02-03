@@ -53,10 +53,12 @@ import lombok.ToString;
 public class UserPrincipal implements UserDetails {
 
     private final Long userId;
+    private final String name;
     private final String email;
     private final String password;
     private final Collection<? extends GrantedAuthority> authorities;
     private final String userRole;
+    private final Long departmentId;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

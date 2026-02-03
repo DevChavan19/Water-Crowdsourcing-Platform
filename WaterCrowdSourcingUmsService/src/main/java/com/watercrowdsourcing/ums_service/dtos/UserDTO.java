@@ -14,14 +14,18 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UserDTO {
-	private Long id;	
+	private Long userId;
 	private String firstName;
 	private String lastName;
-	private Role userRole;
-	public UserDTO(String firstName, String lastName, LocalDate dob) {
+	private String email;
+	private String phone;
+	private String role; // Changed from Role enum to String for easier frontend consumption
+
+	public UserDTO(String firstName, String lastName, String email) {
 		super();
 		this.firstName = firstName;
 		this.lastName = lastName;
+		this.email = email;
 	}
-	
+
 }

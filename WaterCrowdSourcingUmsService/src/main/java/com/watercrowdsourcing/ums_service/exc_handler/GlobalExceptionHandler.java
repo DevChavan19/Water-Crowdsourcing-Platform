@@ -15,20 +15,17 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.watercrowdsourcing.ums_service.custom_exceptions.ResourceNotFoundException;
 import com.watercrowdsourcing.ums_service.dtos.ApiResponse;
 
-
-
-
 @RestControllerAdvice
 /*
-						 * = @ControllerAdvice - class level annotation + @ResponseBody implicitly added
-						 * on all exception handling methods. Use @ControllerAdvice - in MVC controller
-						 * Use @RestControllerAdvice - in RESTful web service - Declares a spring bean -
-						 * containing global exc handling advice (GlobalExceptionHandler is giving a
-						 * common advice to all rest controllers - You don't add recurring exc handling
-						 * logic (try-catch) - I will supply it for you ! - Based on interceptor (proxy
-						 * - Middleware - Node) pattern
-						 * 
-						 */
+ * = @ControllerAdvice - class level annotation + @ResponseBody implicitly added
+ * on all exception handling methods. Use @ControllerAdvice - in MVC controller
+ * Use @RestControllerAdvice - in RESTful web service - Declares a spring bean -
+ * containing global exc handling advice (GlobalExceptionHandler is giving a
+ * common advice to all rest controllers - You don't add recurring exc handling
+ * logic (try-catch) - I will supply it for you ! - Based on interceptor (proxy
+ * - Middleware - Node) pattern
+ * 
+ */
 public class GlobalExceptionHandler {
 	/*
 	 * To declare exc handling method - add method level annotation
@@ -38,8 +35,6 @@ public class GlobalExceptionHandler {
 	// @ResponseStatus(code = HttpStatus.INTERNAL_SERVER_ERROR )
 	public ResponseEntity<?> handleException(Exception e) {
 		System.out.println("in catch all ");
-//			return ResponseEntity/* .status(HttpStatus.INTERNAL_SERVER_ERROR) */
-//				 .of(Optional.of(new ApiResponse("Failed", e.getMessage())));
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ApiResponse("Failed", e.getMessage()));
 	}
 
@@ -47,7 +42,7 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<?> handleResourceNotFoundException(ResourceNotFoundException e) {
 		System.out.println("in catch - ResourceNotFoundException");
 		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new ApiResponse("Failed", e.getMessage()));
-	}	
+	}
 
 	/*
 	 * To handle - MethodArgNotValid - Trigger - @Valid
@@ -65,15 +60,16 @@ public class GlobalExceptionHandler {
 		 * return ResponseEntity.status(HttpStatus.BAD_REQUEST) .body(map);
 		 */
 
-		Map<String, String> map = list.stream()				
-				.collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage,(v1,v2) -> v1+" "+v2));
+		Map<String, String> map = list.stream()
+				.collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage,
+						(v1, v2) -> v1 + " " + v2));
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(map);
 	}
+
 	@ExceptionHandler(AuthenticationException.class)
 	public ResponseEntity<?> handleAuthenticationException(AuthenticationException e) {
-		System.out.println("in catch -Spring sec detected  Authentication Exception "+e);
+		System.out.println("in catch -Spring sec detected  Authentication Exception " + e);
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiResponse("Failed", e.getMessage()));
 	}
-
 
 }
