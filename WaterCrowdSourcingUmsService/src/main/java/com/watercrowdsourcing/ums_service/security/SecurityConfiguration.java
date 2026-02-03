@@ -25,22 +25,26 @@ public class SecurityConfiguration {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
+    // -this also tells Spring Security: “Allow cross-origin requests from my
+    // frontend
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         log.info("******** configuring spring sec filter chain *******");
 
-        http.csrf(csrf -> csrf.disable())
+        http
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(request -> request
                         // Public endpoints
-                        .requestMatchers("/users/signup", "/users/login")
-                        .permitAll()
+                        .requestMatchers("/users/signup", "/users/login").permitAll()
 
                         // Super Admin only
                         .requestMatchers("/users/signup-admin").hasRole("SUPER_ADMIN")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/users")
+                        .hasAnyRole("ADMIN", "SUPER_ADMIN")
 
                         // Admin-only endpoints
-                        .requestMatchers("/users/signup-department").hasRole("ADMIN")
+                        .requestMatchers("/users/signup-department").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/reports/**").hasRole("ADMIN")
 
                         // Any other request must be authenticated
@@ -49,6 +53,8 @@ public class SecurityConfiguration {
 
         return http.build();
     }
+
+    // -tells Spring which origins, methods, and headers are allowed.
 
     @Bean
     AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
@@ -152,4 +158,31 @@ public class SecurityConfiguration {
 // config) throws Exception {
 // return config.getAuthenticationManager();
 // }
+// }
+
+// @Bean
+// SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+// log.info("******** configuring spring sec filter chain *******");
+//
+// http.csrf(csrf -> csrf.disable())
+// .sessionManagement(session ->
+// session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+// .authorizeHttpRequests(request -> request
+// // Public endpoints
+// .requestMatchers("/users/signup", "/users/login")
+// .permitAll()
+//
+// // Super Admin only
+// .requestMatchers("/users/signup-admin").hasRole("SUPER_ADMIN")
+//
+// // Admin-only endpoints
+// .requestMatchers("/users/signup-department").hasRole("ADMIN")
+// .requestMatchers("/reports/**").hasRole("ADMIN")
+//
+// // Any other request must be authenticated
+// .anyRequest().authenticated())
+// .addFilterBefore(jwtAuthenticationFilter,
+// UsernamePasswordAuthenticationFilter.class);
+//
+// return http.build();
 // }

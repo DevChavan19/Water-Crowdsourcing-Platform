@@ -18,6 +18,7 @@ import com.watercrowdsourcing.ums_service.dtos.AuthRequest;
 import com.watercrowdsourcing.ums_service.dtos.AuthResp;
 import com.watercrowdsourcing.ums_service.dtos.UserDTO;
 import com.watercrowdsourcing.ums_service.dtos.UserSignupRequest;
+import com.watercrowdsourcing.ums_service.dtos.UpdateUserRequest;
 import com.watercrowdsourcing.ums_service.entities.User;
 import com.watercrowdsourcing.ums_service.entities.Role;
 import com.watercrowdsourcing.ums_service.repository.UserRepository;
@@ -44,7 +45,16 @@ public class UserServiceImpl implements UserService {
 
 		return userRepository.findAll()
 				.stream()
-				.map(entity -> modelMapper.map(entity, UserDTO.class))
+				.map(entity -> {
+					UserDTO dto = new UserDTO();
+					dto.setUserId(entity.getUserId());
+					dto.setFirstName(entity.getFirstName());
+					dto.setLastName(entity.getLastName());
+					dto.setEmail(entity.getEmail());
+					dto.setPhone(entity.getPhone());
+					dto.setRole(entity.getRole().name()); // Convert Enum to String
+					return dto;
+				})
 				.toList();
 	}
 
@@ -82,13 +92,11 @@ public class UserServiceImpl implements UserService {
 	}
 
 	@Override
-	public ApiResponse updateDetails(Long id, User user) {
-
+	public ApiResponse updateDetails(Long id, UpdateUserRequest request) {
 		User persistentUser = getUserDetails(id);
-		persistentUser.setFirstName(user.getFirstName());
-		persistentUser.setLastName(user.getLastName());
-		// persistentUser.setPassword(user.getPassword());
-		persistentUser.setPassword(passwordEncoder.encode(user.getPassword()));
+		persistentUser.setFirstName(request.getFirstName());
+		persistentUser.setLastName(request.getLastName());
+		persistentUser.setEmail(request.getEmail());
 
 		return new ApiResponse("Success", "Updated user details");
 	}
@@ -107,7 +115,10 @@ public class UserServiceImpl implements UserService {
 		log.info("***** class of principal {}", fullyAuth.getPrincipal().getClass());// com.healthcare.security.UserPrincipal
 
 		UserPrincipal principal = (UserPrincipal) fullyAuth.getPrincipal();
-		return new AuthResp(jwtUtils.generateToken(principal), "Successful Login");
+		log.info("LOGIN SUCCESS: User={}, Role={}, DeptId={}", principal.getName(), principal.getUserRole(),
+				principal.getDepartmentId());
+		return new AuthResp(jwtUtils.generateToken(principal), "Successful Login", principal.getUserId(),
+				principal.getName(), principal.getUserRole(), principal.getDepartmentId());
 
 	}
 

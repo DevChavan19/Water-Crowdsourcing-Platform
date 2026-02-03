@@ -29,8 +29,10 @@ public class CustomUserDetailsServiceImpl implements UserDetailsService {
 				.orElseThrow(() -> new UsernameNotFoundException("User by this email doesn't exist!!!!!!!!"));
 		// email verified
 		return new UserPrincipal(user.getUserId(),
+				user.getFirstName() + " " + user.getLastName(),
 				user.getEmail(), user.getPassword(),
-				List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())), user.getRole().name());
+				List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())),
+				user.getRole().name(), user.getDepartmentId());
 	}
 
 }
